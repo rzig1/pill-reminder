@@ -22,7 +22,8 @@
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM",
         "android.permission.POST_NOTIFICATIONS"
-      ]
+      ],
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -36,7 +37,8 @@
         {
           "color": "#3E7BFA"
         }
-      ]
+      ],
+      "./plugins/withReleaseSigning"
     ],
     "scheme": "pillreminder",
     "experiments": {
