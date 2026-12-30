@@ -1,11 +1,12 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, AppState, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Card, Divider, Icon, SectionTitle, type IconName } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';
 import { languageNames, type Language } from '@/i18n/translations';
+import { alarmsAvailable, PillAlarm, testAlarm } from '@/lib/alarms';
 import {
   getExactAlarmGranted,
   getPermissionStatus,
@@ -21,12 +22,24 @@ export default function Settings() {
   const insets = useSafeAreaInsets();
   const [notifGranted, setNotifGranted] = useState<boolean | null>(null);
   const [exactGranted, setExactGranted] = useState<boolean | null>(null);
+  const [fullScreenGranted, setFullScreenGranted] = useState<boolean | null>(null);
 
   const refresh = useCallback(() => {
     getPermissionStatus().then((s) => setNotifGranted(s.granted));
-    getExactAlarmGranted().then(setExactGranted);
+    if (alarmsAvailable && PillAlarm) {
+      setExactGranted(PillAlarm.canScheduleExact());
+      setFullScreenGranted(PillAlarm.canUseFullScreen());
+    } else {
+      getExactAlarmGranted().then(setExactGranted);
+    }
   }, []);
   useFocusEffect(refresh);
+
+  // Coming back from the system settings screens.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && refresh());
+    return () => sub.remove();
+  }, [refresh]);
 
   const onNotifications = async () => {
     if (notifGranted) return;
@@ -43,8 +56,13 @@ export default function Settings() {
   const onTest = async () => {
     const ok = await requestPermission();
     if (!ok) return onNotifications();
-    await sendTestNotification(t);
-    Alert.alert(t.testNotification, t.testSent);
+    if (alarmsAvailable) {
+      await testAlarm(t);
+      Alert.alert(t.testNotification, t.testAlarmSent);
+    } else {
+      await sendTestNotification(t);
+      Alert.alert(t.testNotification, t.testSent);
+    }
   };
 
   return (
@@ -91,9 +109,23 @@ export default function Settings() {
               sub={exactGranted ? t.notificationsOn : t.exactAlarmsHint}
               subColor={exactGranted ? undefined : c.warning}
               onPress={async () => {
-                await requestExactAlarm();
+                if (PillAlarm) PillAlarm.openExactAlarmSettings();
+                else await requestExactAlarm();
                 refresh();
               }}
+            />
+          </>
+        )}
+        {alarmsAvailable && fullScreenGranted !== null && (
+          <>
+            <Divider />
+            <Row
+              icon="cellphone-lock"
+              label={t.fullScreenAlarms}
+              sub={fullScreenGranted ? t.fullScreenOn : t.fullScreenOff}
+              subColor={fullScreenGranted ? undefined : c.warning}
+              onPress={() => PillAlarm?.openFullScreenSettings()}
+              testID="full-screen-settings"
             />
           </>
         )}

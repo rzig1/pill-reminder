@@ -1,0 +1,22 @@
+[
+    {
+        "merged": "expo.modules.pillalarm.pill-alarm-release-10:/layout/ime_secondary_split_test_activity.xml",
+        "source": "expo.modules.pillalarm.pill-alarm-core-1.17.0-4:/layout/ime_secondary_split_test_activity.xml"
+    },
+    {
+        "merged": "expo.modules.pillalarm.pill-alarm-release-10:/layout/notification_template_part_time.xml",
+        "source": "expo.modules.pillalarm.pill-alarm-core-1.17.0-4:/layout/notification_template_part_time.xml"
+    },
+    {
+        "merged": "expo.modules.pillalarm.pill-alarm-release-10:/layout/custom_dialog.xml",
+        "source": "expo.modules.pillalarm.pill-alarm-core-1.17.0-4:/layout/custom_dialog.xml"
+    },
+    {
+        "merged": "expo.modules.pillalarm.pill-alarm-release-10:/layout/ime_base_split_test_activity.xml",
+        "source": "expo.modules.pillalarm.pill-alarm-core-1.17.0-4:/layout/ime_base_split_test_activity.xml"
+    },
+    {
+        "merged": "expo.modules.pillalarm.pill-alarm-release-10:/layout/notification_template_part_chronometer.xml",
+        "source": "expo.modules.pillalarm.pill-alarm-core-1.17.0-4:/layout/notification_template_part_chronometer.xml"
+    }
+]

@@ -1,0 +1,9 @@
+expo.modules.pillalarm.pill-alarm-pngs-0 /home/hedi/Desktop/reminder/modules/pill-alarm/android/build/generated/res/pngs/release
+expo.modules.pillalarm.pill-alarm-updated_navigation_xml-1 /home/hedi/Desktop/reminder/modules/pill-alarm/android/build/generated/updated_navigation_xml/release
+expo.modules.pillalarm.pill-alarm-mergeReleaseResources-2 /home/hedi/Desktop/reminder/modules/pill-alarm/android/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
+expo.modules.pillalarm.pill-alarm-mergeReleaseResources-3 /home/hedi/Desktop/reminder/modules/pill-alarm/android/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
+expo.modules.pillalarm.pill-alarm-release-4 /home/hedi/Desktop/reminder/modules/pill-alarm/android/build/intermediates/merged_res/release/mergeReleaseResources
+expo.modules.pillalarm.pill-alarm-release-5 /home/hedi/Desktop/reminder/modules/pill-alarm/android/build/intermediates/packaged_res/release/packageReleaseResources
+expo.modules.pillalarm.pill-alarm-main-6 /home/hedi/Desktop/reminder/modules/pill-alarm/android/src/main/res
+expo.modules.pillalarm.pill-alarm-release-7 /home/hedi/Desktop/reminder/modules/pill-alarm/android/src/release/res
+gradleHome-0 /home/hedi/.gradle

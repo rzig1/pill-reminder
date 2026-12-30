@@ -105,17 +105,22 @@ function content(med: Medication, time: string, t: Strings): Notifications.Notif
   };
 }
 
-/**
- * Cancels every repeating medication reminder and schedules them again from the current list.
- * Snoozed reminders are left untouched.
- */
-export async function syncNotifications(meds: Medication[], t: Strings) {
+/** Removes every repeating reminder scheduled through expo-notifications. */
+export async function cancelScheduledReminders() {
   const existing = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     existing
       .filter((n) => n.identifier.startsWith(SCHEDULED_PREFIX))
       .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
   );
+}
+
+/**
+ * Cancels every repeating medication reminder and schedules them again from the current list.
+ * Snoozed reminders are left untouched.
+ */
+export async function syncNotifications(meds: Medication[], t: Strings) {
+  await cancelScheduledReminders();
 
   const jobs: Promise<string>[] = [];
   for (const med of meds) {

@@ -81,6 +81,22 @@ const en = {
       .filter(Boolean)
       .join(' — '),
   channelName: 'Medication reminders',
+  // Alarm
+  alarmChannelName: 'Medication alarms',
+  alarmTitle: 'Time for your medication',
+  alarmTitleOne: (name: string) => `Time for ${name}`,
+  alarmBodyLine: (name: string, qty: number, dosage: string) =>
+    `${name}${dosage ? ` ${dosage}` : ''} × ${qty}`,
+  alarmTaken: 'Taken',
+  alarmTakeAll: (n: number) => (n > 1 ? `Took all ${n}` : 'Taken'),
+  alarmSkip: 'Skip this dose',
+  alarmSnooze: 'Snooze 10 min',
+  alarmSnoozeShort: 'Snooze',
+  alarmScheduledFor: (time: string) => `Scheduled for ${time}`,
+  fullScreenAlarms: 'Full-screen alarms',
+  fullScreenOn: 'Reminders ring over the lock screen',
+  fullScreenOff: 'Not allowed — tap to allow',
+  testAlarmSent: 'Lock your phone: the test alarm rings in 10 seconds.',
   permissionDeniedTitle: 'Notifications are off',
   permissionDeniedBody:
     'Enable notifications in your phone settings so Pill Reminder can remind you to take your medication.',
@@ -169,6 +185,20 @@ const fr: Strings = {
       .filter(Boolean)
       .join(' — '),
   channelName: 'Rappels de médicaments',
+  alarmChannelName: 'Alarmes de médicaments',
+  alarmTitle: 'C’est l’heure de vos médicaments',
+  alarmTitleOne: (name) => `C’est l’heure de prendre ${name}`,
+  alarmBodyLine: (name, qty, dosage) => `${name}${dosage ? ` ${dosage}` : ''} × ${qty}`,
+  alarmTaken: 'Pris',
+  alarmTakeAll: (n) => (n > 1 ? `Les ${n} sont pris` : 'Pris'),
+  alarmSkip: 'Ignorer cette prise',
+  alarmSnooze: 'Rappeler dans 10 min',
+  alarmSnoozeShort: 'Répéter',
+  alarmScheduledFor: (time) => `Prévu à ${time}`,
+  fullScreenAlarms: 'Alarmes plein écran',
+  fullScreenOn: 'Les rappels sonnent sur l’écran verrouillé',
+  fullScreenOff: 'Non autorisées — appuyez pour autoriser',
+  testAlarmSent: 'Verrouillez votre téléphone : l’alarme de test sonnera dans 10 secondes.',
   permissionDeniedTitle: 'Notifications désactivées',
   permissionDeniedBody:
     'Activez les notifications dans les réglages du téléphone pour recevoir vos rappels de médicaments.',
