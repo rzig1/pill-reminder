@@ -1,2 +1,0 @@
-expo.modules.pillalarm
-drawable pill_alarm_icon

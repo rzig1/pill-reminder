@@ -43,3 +43,7 @@ yarn-error.*
 
 # local agent settings
 .claude/
+
+# native build output of local modules
+modules/*/android/build/
+modules/*/android/.cxx/
