@@ -55,6 +55,7 @@ object AlarmStore {
   private const val KEY_ONESHOTS = "oneshots"
   private const val KEY_EVENTS = "events"
   private const val KEY_LABELS = "labels"
+  private const val KEY_SOUND = "sound"
 
   private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -81,6 +82,12 @@ object AlarmStore {
     KEY_LABELS,
     JSONObject().put("channelName", l.channelName).put("taken", l.taken).put("snooze", l.snooze).toString(),
   ).apply()
+
+  /** Alarm sound picked by the user; null means the phone's default alarm sound. */
+  fun soundUri(c: Context): String? = prefs(c).getString(KEY_SOUND, null)
+
+  fun setSoundUri(c: Context, uri: String?) =
+    prefs(c).edit().apply { if (uri == null) remove(KEY_SOUND) else putString(KEY_SOUND, uri) }.apply()
 
   /** Actions taken from the notification while the JS app may not be running. */
   @Synchronized

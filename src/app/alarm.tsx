@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, BackHandler, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Easing, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formIcons, Icon } from '@/components/ui';
@@ -64,6 +64,12 @@ export default function AlarmScreen() {
   const now = useClock();
   const notificationId = Number(p.notificationId);
 
+  // Small phones and large system text: shrink the clock and button so the medications stay visible.
+  const { height, fontScale } = useWindowDimensions();
+  const compact = height < 720 || fontScale > 1.15;
+  const clockSize = compact ? 64 : 88;
+  const btn = compact ? 88 : 112;
+
   // Fix the list when the alarm opens, so doses don't vanish from the screen as they're marked.
   const [doses] = useState(() => dosesForAlarm(meds, logs, p.date, p.time).filter((d) => !d.log));
   const late = useMemo(() => timeKey(now) !== p.time, [now, p.time]);
@@ -106,21 +112,34 @@ export default function AlarmScreen() {
   return (
     <LinearGradient colors={['#173C8C', '#0B1F4B', '#050C22']} locations={[0, 0.55, 1]} style={styles.root}>
       <StatusBar style="light" />
-      <View style={[styles.top, { paddingTop: insets.top + 28 }]}>
+      <View style={[styles.top, { paddingTop: insets.top + (compact ? 12 : 28) }]}>
         <View style={styles.brand}>
           <View style={styles.brandIcon}>
             <Icon name="bell-ring" size={14} color="#fff" />
           </View>
-          <Text style={styles.brandText}>{t.appName}</Text>
+          <Text style={styles.brandText} maxFontSizeMultiplier={1.3}>
+            {t.appName}
+          </Text>
         </View>
 
         <View style={styles.clockRow} accessibilityRole="header">
-          <Text style={styles.clock} numberOfLines={1} adjustsFontSizeToFit>
+          <Text
+            style={[styles.clock, { fontSize: clockSize, lineHeight: clockSize * 1.1 }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={1}
+          >
             {clock}
           </Text>
-          {period && <Text style={styles.period}>{period}</Text>}
+          {period && (
+            <Text style={[styles.period, { marginBottom: clockSize * 0.18 }]} maxFontSizeMultiplier={1}>
+              {period}
+            </Text>
+          )}
         </View>
-        <Text style={styles.date}>{formatLongDate(now, locale)}</Text>
+        <Text style={styles.date} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
+          {formatLongDate(now, locale)}
+        </Text>
         {late && (
           <View style={styles.lateChip}>
             <Icon name="clock-outline" size={14} color="rgba(255,255,255,0.8)" />
@@ -129,7 +148,7 @@ export default function AlarmScreen() {
         )}
       </View>
 
-      <ScrollView style={styles.list} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
+      <ScrollView style={[styles.list, { marginTop: compact ? 12 : 28 }]} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
         {doses.length > 0 ? (
           doses.map((d) => (
             <View key={d.key} style={styles.card}>
@@ -160,21 +179,27 @@ export default function AlarmScreen() {
         )}
       </ScrollView>
 
-      <View style={[styles.bottom, { paddingBottom: insets.bottom + 24 }]}>
-        <View style={styles.takeWrap}>
-          <Pulse size={112} delay={0} />
-          <Pulse size={112} delay={900} />
+      <View style={[styles.bottom, { paddingBottom: insets.bottom + (compact ? 12 : 24), gap: compact ? 8 : 12 }]}>
+        <View style={[styles.takeWrap, { width: btn * 1.9, height: btn * 1.5 }]}>
+          <Pulse size={btn} delay={0} />
+          <Pulse size={btn} delay={900} />
           <Pressable
             testID="alarm-taken"
             onPress={() => mark('taken')}
             accessibilityRole="button"
             accessibilityLabel={t.alarmTakeAll(doses.length)}
-            style={({ pressed }) => [styles.takeBtn, { transform: [{ scale: pressed ? 0.94 : 1 }] }]}
+            hitSlop={16}
+            style={({ pressed }) => [
+              styles.takeBtn,
+              { width: btn, height: btn, borderRadius: btn / 2, transform: [{ scale: pressed ? 0.94 : 1 }] },
+            ]}
           >
-            <Icon name="check-bold" size={52} color="#fff" />
+            <Icon name="check-bold" size={btn * 0.46} color="#fff" />
           </Pressable>
         </View>
-        <Text style={styles.takeLabel}>{t.alarmTakeAll(doses.length)}</Text>
+        <Text style={styles.takeLabel} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
+          {t.alarmTakeAll(doses.length)}
+        </Text>
 
         <Pressable
           testID="alarm-snooze"
@@ -182,12 +207,16 @@ export default function AlarmScreen() {
           style={({ pressed }) => [styles.snooze, pressed && { backgroundColor: 'rgba(255,255,255,0.22)' }]}
         >
           <Icon name="alarm-snooze" size={22} color="#fff" />
-          <Text style={styles.snoozeText}>{t.alarmSnooze}</Text>
+          <Text style={styles.snoozeText} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
+            {t.alarmSnooze}
+          </Text>
         </Pressable>
 
         {doses.length > 0 && (
           <Pressable testID="alarm-skip" onPress={() => mark('skipped')} hitSlop={12}>
-            <Text style={styles.skip}>{t.alarmSkip}</Text>
+            <Text style={styles.skip} maxFontSizeMultiplier={1.3}>
+              {t.alarmSkip}
+            </Text>
           </Pressable>
         )}
       </View>
@@ -208,11 +237,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   brandText: { color: 'rgba(255,255,255,0.75)', fontSize: 14, fontWeight: '600', letterSpacing: 0.5 },
-  clockRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
-  period: { color: 'rgba(255,255,255,0.85)', fontSize: 26, fontWeight: '400', marginBottom: 16 },
+  clockRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 8, maxWidth: '100%' },
+  period: { color: 'rgba(255,255,255,0.85)', fontSize: 26, fontWeight: '400' },
   clock: {
     color: '#fff',
-    fontSize: 88,
+    flexShrink: 1,
     fontWeight: '200',
     letterSpacing: -2,
     fontVariant: ['tabular-nums'],
@@ -229,7 +258,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
   lateText: { color: 'rgba(255,255,255,0.85)', fontSize: 13, fontWeight: '600' },
-  list: { flex: 1, marginTop: 28 },
+  list: { flex: 1 },
   listContent: { paddingHorizontal: 20, gap: 12, flexGrow: 1, justifyContent: 'center' },
   card: {
     flexDirection: 'row',
@@ -245,13 +274,10 @@ const styles = StyleSheet.create({
   medName: { color: '#fff', fontSize: 22, fontWeight: '700' },
   medMeta: { color: 'rgba(255,255,255,0.75)', fontSize: 15, marginTop: 3 },
   medNotes: { color: 'rgba(255,255,255,0.6)', fontSize: 14, marginTop: 6, fontStyle: 'italic' },
-  bottom: { alignItems: 'center', paddingTop: 16, paddingHorizontal: 24, gap: 14 },
-  takeWrap: { width: 200, height: 170, alignItems: 'center', justifyContent: 'center' },
+  bottom: { alignItems: 'center', paddingTop: 8, paddingHorizontal: 24 },
+  takeWrap: { alignItems: 'center', justifyContent: 'center' },
   pulse: { position: 'absolute', backgroundColor: ACCENT },
   takeBtn: {
-    width: 112,
-    height: 112,
-    borderRadius: 56,
     backgroundColor: ACCENT,
     alignItems: 'center',
     justifyContent: 'center',
@@ -263,14 +289,15 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 6 },
   },
-  takeLabel: { color: '#fff', fontSize: 18, fontWeight: '700', marginTop: -18 },
+  takeLabel: { color: '#fff', fontSize: 18, fontWeight: '700' },
   snooze: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
     alignSelf: 'stretch',
-    height: 60,
+    minHeight: 56,
+    paddingHorizontal: 20,
     borderRadius: 30,
     backgroundColor: 'rgba(255,255,255,0.14)',
     marginTop: 8,

@@ -3,7 +3,6 @@ import { useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -16,9 +15,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TimeChip } from '@/components/TimeChip';
 import { Card, formIcons, Icon, PrimaryButton, SectionTitle } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';
+import { missingAlarmPermissions } from '@/lib/alarms';
 import { newId, useStore } from '@/lib/store';
 import { radius, useTheme } from '@/lib/theme';
 import { ALL_DAYS, MED_COLORS, MED_FORMS, type Medication } from '@/lib/types';
+
+/** Ask about missing alarm permissions at most once per app session. */
+let setupPrompted = false;
 
 const DEFAULT_TIMES = ['08:00', '13:00', '20:00', '22:00'];
 
@@ -78,6 +81,15 @@ export default function MedicationForm() {
     };
     saveMed(med);
     router.back();
+    // Without these permissions Android shows only a plain notification instead of the full-screen alarm.
+    const missing = missingAlarmPermissions();
+    if (missing > 0 && !setupPrompted) {
+      setupPrompted = true;
+      Alert.alert(t.alarmSetupTitle, t.alarmSetupPrompt, [
+        { text: t.later, style: 'cancel' },
+        { text: t.setUp, onPress: () => router.push('/settings') },
+      ]);
+    }
   };
 
   const onDelete = () => {
@@ -98,7 +110,7 @@ export default function MedicationForm() {
   const inputStyle = [styles.input, { backgroundColor: c.input, color: c.text }];
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <Stack.Screen
         options={{
           title: existing ? t.editMedication : t.newMedication,
@@ -320,8 +332,9 @@ const styles = StyleSheet.create({
   everyDayRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
   switchTrack: { width: 48, height: 28, borderRadius: 14, padding: 3, justifyContent: 'center' },
   switchThumb: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff' },
-  days: { flexDirection: 'row', justifyContent: 'space-between' },
-  day: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  days: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
+  // Share the row so all seven fit on narrow phones, but stay round.
+  day: { flex: 1, maxWidth: 44, aspectRatio: 1, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   colors: { flexDirection: 'row', justifyContent: 'space-between' },
   color: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   footer: { paddingHorizontal: 16, paddingTop: 8 },

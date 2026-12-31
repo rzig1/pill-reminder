@@ -11,6 +11,11 @@ declare class PillAlarmModule extends NativeModule<PillAlarmEvents> {
   takeActions(): AlarmAction[];
   canUseFullScreen(): boolean;
   canScheduleExact(): boolean;
+  canDrawOverlays(): boolean;
+  openOverlaySettings(): void;
+  soundTitle(): string | null;
+  /** Opens the alarm sound list; resolves with the new sound name, or null if cancelled. */
+  pickSound(title: string): Promise<string | null>;
   openFullScreenSettings(): void;
   openExactAlarmSettings(): void;
 }

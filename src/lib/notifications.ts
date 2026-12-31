@@ -44,7 +44,6 @@ export async function configureNotifications(t: Strings) {
         lightColor: '#3E7BFA',
         // eslint-disable-next-line import/namespace -- re-exported enum; tsc resolves it
         lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-        sound: 'default',
       });
       channelReady = true;
     } catch (e) {

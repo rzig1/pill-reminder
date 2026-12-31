@@ -1,11 +1,12 @@
-import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Animated, AppState, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DoseList } from '@/components/DoseList';
 import { Card, Icon, SectionTitle, type IconName } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';
+import { missingAlarmPermissions } from '@/lib/alarms';
 import { dosesForDay, formatLongDate, isPast } from '@/lib/dates';
 import { useStore } from '@/lib/store';
 import { radius, useTheme } from '@/lib/theme';
@@ -32,7 +33,7 @@ export default function Home() {
   const [scrollY] = useState(() => new Animated.Value(0));
 
   // One UI: the top third of the screen is a "viewing area" with a large title.
-  const heroHeight = Math.round(height * 0.3);
+  const heroHeight = Math.round(Math.max(220, height * 0.26));
   const collapse = heroHeight - TOOLBAR;
 
   const doses = useMemo(() => dosesForDay(meds, logs, now), [meds, logs, now]);
@@ -104,6 +105,8 @@ export default function Home() {
           ))}
         </View>
 
+        <AlarmSetupBanner />
+
         {ready && meds.length === 0 ? (
           <EmptyState />
         ) : (
@@ -126,6 +129,33 @@ export default function Home() {
         <Icon name="plus" size={30} color="#fff" />
       </Pressable>
     </View>
+  );
+}
+
+/** Shown until the Android permissions needed for full-screen alarms are all granted. */
+function AlarmSetupBanner() {
+  const c = useTheme();
+  const { t } = useI18n();
+  const [missing, setMissing] = useState(0);
+  const check = useCallback(() => setMissing(missingAlarmPermissions()), []);
+  useFocusEffect(check);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && check());
+    return () => sub.remove();
+  }, [check]);
+  if (missing === 0) return null;
+  return (
+    <Pressable
+      onPress={() => router.push('/settings')}
+      style={({ pressed }) => [styles.banner, { backgroundColor: c.card, borderColor: c.warning, opacity: pressed ? 0.8 : 1 }]}
+    >
+      <Icon name="alarm-light-outline" size={26} color={c.warning} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: c.text, fontSize: 16, fontWeight: '700' }}>{t.alarmSetupTitle}</Text>
+        <Text style={{ color: c.textSecondary, fontSize: 13, marginTop: 2 }}>{t.alarmSetupBody(missing)}</Text>
+      </View>
+      <Icon name="chevron-right" size={22} color={c.textTertiary} />
+    </Pressable>
   );
 }
 
@@ -178,6 +208,15 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
+  },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 16,
+    marginTop: 12,
+    borderRadius: radius.tile,
+    borderWidth: 1.5,
   },
   emptyIcon: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
 });

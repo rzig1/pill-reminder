@@ -1,18 +1,22 @@
 package expo.modules.pillalarm
 
+import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.lang.ref.WeakReference
 
 class PillAlarmModule : Module() {
   companion object {
+    private const val PICK_SOUND = 0x5011
     private var instance = WeakReference<PillAlarmModule>(null)
 
     fun notifyAlarm(payload: Bundle) {
@@ -26,6 +30,8 @@ class PillAlarmModule : Module() {
     private fun bundleToMap(b: Bundle): Map<String, Any?> =
       b.keySet().associateWith { @Suppress("DEPRECATION") b.get(it) }
   }
+
+  private var pendingPick: Promise? = null
 
   private val context: Context
     get() = requireNotNull(appContext.reactContext) { "React context unavailable" }
@@ -80,9 +86,64 @@ class PillAlarmModule : Module() {
       AlarmStore.drainEvents(context).map { o -> o.keys().asSequence().associateWith { o.get(it) } }
     }
 
+    /** Name of the current alarm sound, as the phone's sound list shows it. */
+    Function("soundTitle") { AlarmNotifier.soundTitle(context) }
+
+    /** Opens the phone's alarm sound list. Resolves with the new sound's name, or null if cancelled. */
+    AsyncFunction("pickSound") { title: String, promise: Promise ->
+      val activity = appContext.currentActivity
+      if (activity == null) {
+        promise.resolve(null)
+        return@AsyncFunction
+      }
+      pendingPick?.resolve(null)
+      pendingPick = promise
+      val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+        .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+        .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, title)
+        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+        .putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, AlarmNotifier.defaultSound())
+        .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, AlarmNotifier.alarmSound(context))
+      activity.runOnUiThread {
+        try {
+          activity.startActivityForResult(intent, PICK_SOUND)
+        } catch (e: Exception) {
+          pendingPick = null
+          promise.resolve(null)
+        }
+      }
+    }
+
+    OnActivityResult { _, payload ->
+      if (payload.requestCode != PICK_SOUND) return@OnActivityResult
+      val promise = pendingPick ?: return@OnActivityResult
+      pendingPick = null
+      if (payload.resultCode != Activity.RESULT_OK) {
+        promise.resolve(null)
+        return@OnActivityResult
+      }
+      val picked: Uri? = if (Build.VERSION.SDK_INT >= 33) {
+        payload.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+      } else {
+        @Suppress("DEPRECATION")
+        payload.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+      }
+      // "Default" (or nothing) follows the phone's alarm sound.
+      AlarmStore.setSoundUri(context, picked?.takeIf { it != AlarmNotifier.defaultSound() }?.toString())
+      AlarmNotifier.ensureChannel(context)
+      promise.resolve(AlarmNotifier.soundTitle(context))
+    }
+
     Function("canUseFullScreen") { AlarmNotifier.canUseFullScreen(context) }
 
     Function("canScheduleExact") { AlarmScheduler.canScheduleExact(context) }
+
+    Function("canDrawOverlays") { AlarmNotifier.canDrawOverlays(context) }
+
+    Function("openOverlaySettings") {
+      open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+    }
 
     Function("openFullScreenSettings") {
       if (Build.VERSION.SDK_INT >= 34) {

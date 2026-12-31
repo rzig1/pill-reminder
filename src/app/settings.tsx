@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, AppState, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, ToastAndroid, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Card, Divider, Icon, SectionTitle, type IconName } from '@/components/ui';
@@ -23,12 +23,16 @@ export default function Settings() {
   const [notifGranted, setNotifGranted] = useState<boolean | null>(null);
   const [exactGranted, setExactGranted] = useState<boolean | null>(null);
   const [fullScreenGranted, setFullScreenGranted] = useState<boolean | null>(null);
+  const [overlayGranted, setOverlayGranted] = useState<boolean | null>(null);
+  const [soundTitle, setSoundTitle] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
     getPermissionStatus().then((s) => setNotifGranted(s.granted));
     if (alarmsAvailable && PillAlarm) {
       setExactGranted(PillAlarm.canScheduleExact());
       setFullScreenGranted(PillAlarm.canUseFullScreen());
+      setOverlayGranted(PillAlarm.canDrawOverlays());
+      setSoundTitle(PillAlarm.soundTitle());
     } else {
       getExactAlarmGranted().then(setExactGranted);
     }
@@ -53,12 +57,17 @@ export default function Settings() {
     refresh();
   };
 
+  const onPickSound = async () => {
+    const picked = await PillAlarm?.pickSound(t.alarmSound.replace(/’/g, "'"));
+    if (picked) setSoundTitle(picked);
+  };
+
   const onTest = async () => {
     const ok = await requestPermission();
     if (!ok) return onNotifications();
     if (alarmsAvailable) {
       await testAlarm(t);
-      Alert.alert(t.testNotification, t.testAlarmSent);
+      ToastAndroid.show(t.testAlarmSent, ToastAndroid.LONG);
     } else {
       await sendTestNotification(t);
       Alert.alert(t.testNotification, t.testSent);
@@ -126,6 +135,30 @@ export default function Settings() {
               subColor={fullScreenGranted ? undefined : c.warning}
               onPress={() => PillAlarm?.openFullScreenSettings()}
               testID="full-screen-settings"
+            />
+          </>
+        )}
+        {alarmsAvailable && overlayGranted !== null && (
+          <>
+            <Divider />
+            <Row
+              icon="layers-outline"
+              label={t.overlayAlarms}
+              sub={overlayGranted ? t.overlayOn : t.overlayOff}
+              subColor={overlayGranted ? undefined : c.warning}
+              onPress={() => PillAlarm?.openOverlaySettings()}
+            />
+          </>
+        )}
+        {alarmsAvailable && (
+          <>
+            <Divider />
+            <Row
+              icon="music-note-outline"
+              label={t.alarmSound}
+              sub={soundTitle ?? t.alarmSoundDefault}
+              onPress={onPickSound}
+              testID="alarm-sound"
             />
           </>
         )}

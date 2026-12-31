@@ -21,10 +21,14 @@ export function MedRow({ med }: { med: Medication }) {
     >
       <MedBadge form={med.form} color={med.color} />
       <View style={styles.body}>
-        <Text style={[styles.name, { color: c.text }]} numberOfLines={1}>
+        <Text style={[styles.name, { color: c.text }]} numberOfLines={2}>
           {med.name}
-          {med.dosage ? <Text style={{ color: c.textSecondary, fontWeight: '400' }}>  {med.dosage}</Text> : null}
         </Text>
+        {!!med.dosage && (
+          <Text style={[styles.meta, { color: c.textSecondary, fontWeight: '600' }]} numberOfLines={1}>
+            {med.dosage}
+          </Text>
+        )}
         <Text style={[styles.meta, { color: c.textSecondary }]} numberOfLines={1}>
           {med.times.map((x) => formatTime(x, locale)).join(' · ')}
         </Text>

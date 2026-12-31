@@ -28,6 +28,8 @@ object AlarmActivityListener : ReactActivityLifecycleListener {
 
   override fun onCreate(activity: Activity, savedInstanceState: Bundle?) {
     this.activity = WeakReference(activity)
+    // The app draws edge to edge; without this, Android paints a white strip behind the 3-button navigation bar.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) activity.window.isNavigationBarContrastEnforced = false
     handle(activity.intent)
   }
 

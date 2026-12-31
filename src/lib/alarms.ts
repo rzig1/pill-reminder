@@ -11,6 +11,13 @@ export type { AlarmPayload };
 /** Full-screen alarms need the native module: Android builds only (not iOS, not Expo Go). */
 export const alarmsAvailable = Platform.OS === 'android' && PillAlarm != null;
 
+/** Number of Android permissions still blocking full-screen alarms (0 when all set, or not applicable). */
+export function missingAlarmPermissions(): number {
+  if (!alarmsAvailable || !PillAlarm) return 0;
+  return [PillAlarm.canUseFullScreen(), PillAlarm.canDrawOverlays(), PillAlarm.canScheduleExact()].filter((ok) => !ok)
+    .length;
+}
+
 export const ALARM_SNOOZE_SECONDS = 10 * 60;
 
 function alarmText(meds: Medication[], t: Strings) {

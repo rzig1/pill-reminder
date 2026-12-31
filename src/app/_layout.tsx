@@ -148,7 +148,12 @@ function RootStack() {
         <Stack.Screen name="medication/[id]" options={{ presentation: 'modal', title: '' }} />
         <Stack.Screen
           name="alarm"
-          options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }}
+          options={{
+            headerShown: false,
+            presentation: 'fullScreenModal',
+            animation: 'fade',
+            gestureEnabled: false,
+          }}
         />
       </Stack>
     </>

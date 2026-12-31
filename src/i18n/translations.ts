@@ -96,7 +96,19 @@ const en = {
   fullScreenAlarms: 'Full-screen alarms',
   fullScreenOn: 'Reminders ring over the lock screen',
   fullScreenOff: 'Not allowed — tap to allow',
-  testAlarmSent: 'Lock your phone: the test alarm rings in 10 seconds.',
+  testAlarmSent: 'Test alarm in 10 seconds',
+  overlayAlarms: 'Show over other apps',
+  alarmSound: 'Alarm sound',
+  alarmSoundDefault: 'Default alarm sound',
+  overlayOn: 'Alarms open full screen while you use the phone',
+  overlayOff: 'Off — alarms show only as a banner while you use the phone',
+  later: 'Later',
+  alarmSetupPrompt:
+    'Allow full-screen alarms so your reminders ring like an alarm clock, even when the phone is locked or in use.',
+  setUp: 'Set up',
+  alarmSetupTitle: 'Finish alarm setup',
+  alarmSetupBody: (n: number) =>
+    `${n} permission${n > 1 ? 's are' : ' is'} missing, so alarms can't ring full screen. Tap to fix.`,
   permissionDeniedTitle: 'Notifications are off',
   permissionDeniedBody:
     'Enable notifications in your phone settings so Pill Reminder can remind you to take your medication.',
@@ -198,7 +210,19 @@ const fr: Strings = {
   fullScreenAlarms: 'Alarmes plein écran',
   fullScreenOn: 'Les rappels sonnent sur l’écran verrouillé',
   fullScreenOff: 'Non autorisées — appuyez pour autoriser',
-  testAlarmSent: 'Verrouillez votre téléphone : l’alarme de test sonnera dans 10 secondes.',
+  testAlarmSent: 'Alarme de test dans 10 secondes',
+  overlayAlarms: 'Affichage par-dessus les autres applis',
+  alarmSound: 'Son de l’alarme',
+  alarmSoundDefault: 'Son d’alarme par défaut',
+  overlayOn: 'Les alarmes s’ouvrent en plein écran pendant l’utilisation',
+  overlayOff: 'Désactivé — simple bannière pendant l’utilisation du téléphone',
+  later: 'Plus tard',
+  alarmSetupPrompt:
+    'Autorisez les alarmes plein écran pour que vos rappels sonnent comme un réveil, même téléphone verrouillé ou en cours d’utilisation.',
+  setUp: 'Configurer',
+  alarmSetupTitle: 'Terminer la configuration des alarmes',
+  alarmSetupBody: (n) =>
+    `${n} autorisation${n > 1 ? 's manquent' : ' manque'} : les alarmes ne peuvent pas s’afficher en plein écran. Appuyez pour corriger.`,
   permissionDeniedTitle: 'Notifications désactivées',
   permissionDeniedBody:
     'Activez les notifications dans les réglages du téléphone pour recevoir vos rappels de médicaments.',
